@@ -4,6 +4,7 @@ import type { EusendResponse } from './interfaces'
 export type WebhookEvent =
   | 'email.sent'
   | 'email.delivered'
+  | 'email.delivery_delayed'
   | 'email.bounced'
   | 'email.complained'
   | 'email.opened'
@@ -11,6 +12,8 @@ export type WebhookEvent =
   | 'email.failed'
   | 'email.suppressed'
   | 'email.received'
+  | 'contact.unsubscribed'
+  | 'account.reputation_changed'
   | '*'
 
 export interface CreateWebhookOptions {

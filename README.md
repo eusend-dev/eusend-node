@@ -619,7 +619,7 @@ console.log(data?.secret) // signing secret — store it securely; getSecret() r
 
 Pass `'*'` in the events array to subscribe to all events.
 
-Available events: `email.sent` `email.delivered` `email.bounced` `email.complained` `email.opened` `email.clicked` `email.failed` `email.suppressed` `email.received`
+Available events: `email.sent` `email.delivered` `email.delivery_delayed` `email.bounced` `email.complained` `email.opened` `email.clicked` `email.failed` `email.suppressed` `email.received` `contact.unsubscribed` `account.reputation_changed`
 
 **Endpoint requirements:** the `url` must be a public `http(s)` endpoint — private, loopback, and internal addresses are rejected, both at creation and (after DNS resolution) before each delivery. Your endpoint must respond directly with a `2xx`; redirects (`3xx`) are not followed and are treated as a failed delivery.
 
