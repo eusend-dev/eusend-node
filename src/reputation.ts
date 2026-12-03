@@ -9,7 +9,7 @@ export interface Reputation {
    * line. `limited`: the daily sending ceiling is halved. `paused`: sending is suspended.
    */
   state: ReputationState
-  /** False until at least 100 recipients have a delivery result. */
+  /** False until there is something to judge: a delivery result in the last 7 days, or 100 recipients over 30 days. */
   measured: boolean
   bounce: {
     /** Raw rate over the judged window. */
