@@ -27,8 +27,9 @@ export interface Attachment {
   content?: string | Uint8Array
   /**
    * A URL the server fetches at send time to attach the file. Use instead of
-   * `content` when the bytes live on a public URL. Provide either `content` or `path`,
-   * not both.
+   * `content` when the bytes live on a public URL. A message's `path` files must finish
+   * downloading within 15 seconds in total, or the send is refused with a 422. Provide
+   * either `content` or `path`, not both.
    */
   path?: string
   /** MIME type, e.g. `application/pdf`. Inferred from the filename when omitted. */
