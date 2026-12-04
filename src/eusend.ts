@@ -16,12 +16,40 @@ import { Inbound } from './inbound'
 const DEFAULT_BASE_URL = 'https://api.eusend.dev'
 const SDK_VERSION = '0.25.3'
 
+const DEFAULT_MAX_RETRIES = 2
+// A Retry-After past this is a quota, not a blip: return the 429 instead of hanging the caller.
+const MAX_RETRY_AFTER_MS = 60_000
+const MAX_BACKOFF_MS = 8_000
+
 export interface EusendOptions {
   baseUrl?: string
+  /**
+   * How many times a failed request is retried. Default 2; 0 turns retries off.
+   *
+   * A `RATE_LIMITED` 429 is always retried, after the `Retry-After` the API sends. A network
+   * failure or a 5xx is retried only when repeating the request cannot do anything twice: a
+   * GET, or a request carrying an `Idempotency-Key`. `emails.send` and `batch.send` add a key
+   * when you pass none, so sends are retried too.
+   */
+  maxRetries?: number
 }
+
+function retryDelayMs(attempt: number, retryAfter: string | null): number {
+  const seconds = retryAfter == null ? NaN : Number(retryAfter)
+  if (Number.isFinite(seconds) && seconds >= 0) return seconds * 1000
+  const backoff = Math.min(MAX_BACKOFF_MS, 500 * 2 ** attempt)
+  return backoff / 2 + Math.random() * (backoff / 2)
+}
+
+function isRetryableStatus(status: number, code: string | undefined): boolean {
+  return (status === 429 && code === 'RATE_LIMITED') || status === 500 || status >= 502
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 export class Eusend {
   readonly baseUrl: string
+  readonly maxRetries: number
   private readonly apiKey: string
 
   readonly emails: Emails
@@ -51,6 +79,7 @@ export class Eusend {
     }
     this.apiKey = apiKey
     this.baseUrl = options?.baseUrl ?? DEFAULT_BASE_URL
+    this.maxRetries = Math.max(0, Math.floor(options?.maxRetries ?? DEFAULT_MAX_RETRIES))
 
     this.emails = new Emails(this)
     this.batch = new Batch(this)
@@ -83,8 +112,30 @@ export class Eusend {
       ...extraHeaders,
     }
 
-    try {
-      const res = await fetch(`${this.baseUrl}${path}`, { ...init, headers })
+    const method = (init.method ?? 'GET').toUpperCase()
+    const repeatable = method === 'GET' || 'Idempotency-Key' in headers
+
+    for (let attempt = 0; ; attempt++) {
+      const canRetry = attempt < this.maxRetries
+      let res: Response
+      try {
+        res = await fetch(`${this.baseUrl}${path}`, { ...init, headers })
+      } catch {
+        if (canRetry && repeatable) {
+          await sleep(retryDelayMs(attempt, null))
+          continue
+        }
+        return {
+          data: null,
+          error: {
+            message: 'Network request failed. The request could not be resolved.',
+            statusCode: null,
+            name: 'application_error',
+          },
+          headers: null,
+        }
+      }
+
       const responseHeaders = Object.fromEntries(res.headers.entries())
 
       if (!res.ok) {
@@ -99,30 +150,46 @@ export class Eusend {
         } catch {
           error = { message: 'Request failed', statusCode: res.status, name: 'INTERNAL_ERROR' }
         }
+        if (
+          canRetry &&
+          isRetryableStatus(res.status, error.name) &&
+          (res.status === 429 || repeatable)
+        ) {
+          const delay = retryDelayMs(attempt, res.headers.get('retry-after'))
+          if (delay <= MAX_RETRY_AFTER_MS) {
+            await sleep(delay)
+            continue
+          }
+        }
         return { data: null, error, headers: responseHeaders }
       }
 
-      if (parse !== 'bytes' && (res.status === 204 || res.headers.get('content-length') === '0')) {
-        return { data: {} as T, error: null, headers: responseHeaders }
-      }
+      try {
+        if (
+          parse !== 'bytes' &&
+          (res.status === 204 || res.headers.get('content-length') === '0')
+        ) {
+          return { data: {} as T, error: null, headers: responseHeaders }
+        }
 
-      const data = (
-        parse === 'bytes'
-          ? new Uint8Array(await res.arrayBuffer())
-          : parse === 'text'
-            ? await res.text()
-            : await res.json()
-      ) as T
-      return { data, error: null, headers: responseHeaders }
-    } catch {
-      return {
-        data: null,
-        error: {
-          message: 'Network request failed. The request could not be resolved.',
-          statusCode: null,
-          name: 'application_error',
-        },
-        headers: null,
+        const data = (
+          parse === 'bytes'
+            ? new Uint8Array(await res.arrayBuffer())
+            : parse === 'text'
+              ? await res.text()
+              : await res.json()
+        ) as T
+        return { data, error: null, headers: responseHeaders }
+      } catch {
+        return {
+          data: null,
+          error: {
+            message: 'Network request failed. The request could not be resolved.',
+            statusCode: null,
+            name: 'application_error',
+          },
+          headers: null,
+        }
       }
     }
   }

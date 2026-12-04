@@ -1,4 +1,5 @@
 import type { Eusend } from './eusend'
+import { generateIdempotencyKey } from './idempotency'
 import type { EusendResponse } from './interfaces'
 import {
   toApiPayload,
@@ -20,7 +21,8 @@ import {
  * the whole batch, so branch on the presence of `id` per item.
  *
  * Pass `{ idempotencyKey }` to retry safely: the key is applied per item by position, so
- * a retry must keep the items in the same order or it will match the wrong emails.
+ * a retry must keep the items in the same order or it will match the wrong emails. The SDK
+ * generates a key per call when you pass none, which covers its own retries.
  */
 export class Batch {
   constructor(private readonly client: Eusend) {}
@@ -30,9 +32,10 @@ export class Batch {
     requestOptions?: SendEmailRequestOptions,
   ): Promise<EusendResponse<BatchSendResponse>> {
     const extraHeaders: Record<string, string> = {}
-    if (requestOptions?.idempotencyKey) {
-      extraHeaders['Idempotency-Key'] = requestOptions.idempotencyKey
-    }
+    const idempotencyKey =
+      requestOptions?.idempotencyKey ??
+      (this.client.maxRetries > 0 ? generateIdempotencyKey() : undefined)
+    if (idempotencyKey) extraHeaders['Idempotency-Key'] = idempotencyKey
     const payloads = await Promise.all(emails.map(toApiPayload))
     return this.client.post<BatchSendResponse>('/emails/batch', payloads, extraHeaders)
   }

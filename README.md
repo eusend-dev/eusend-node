@@ -91,7 +91,7 @@ If you prefer to render yourself, pass the resulting HTML via `html` instead —
 
 ### Idempotent sends
 
-Pass an `idempotencyKey` to safely retry without sending duplicates. If a request with the same key was already accepted, the original email ID is returned.
+Pass an `idempotencyKey` to safely retry without sending duplicates. If a request with the same key was already accepted, the original email ID is returned. Without one, the SDK generates a key per call, which keeps its own automatic retries safe; pass yours when your code may retry too.
 
 ```ts
 const { data } = await client.emails.send(
@@ -728,6 +728,17 @@ await client.broadcasts.delete(broadcastId)
 ```
 
 ---
+
+## Retries
+
+Failed requests are retried up to twice by default. A `429 RATE_LIMITED` is retried after
+the `Retry-After` the API sends; a network failure or `5xx` is retried with backoff on reads
+and on sends (which carry an idempotency key). Other writes, `DAILY_LIMIT_EXCEEDED`,
+`MONTHLY_LIMIT_EXCEEDED`, and a `Retry-After` over 60 seconds come straight back to you.
+
+```ts
+const client = new Eusend('eu_live_...', { maxRetries: 5 }) // 0 turns retries off
+```
 
 ## Error handling
 

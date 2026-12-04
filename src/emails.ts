@@ -1,4 +1,5 @@
 import type { Eusend } from './eusend'
+import { generateIdempotencyKey } from './idempotency'
 import type { EusendErrorCode, EusendResponse } from './interfaces'
 import { renderReactEmail, type ReactEmailElement } from './react-render'
 
@@ -112,6 +113,12 @@ export interface SendEmailOptions {
 }
 
 export interface SendEmailRequestOptions {
+  /**
+   * Makes the send safe to repeat: a second request with the same key returns the first
+   * email's id instead of sending again. The SDK generates one per call when you pass none
+   * (and retries are on), which covers its own retries. Pass your own, such as an order id,
+   * to also cover your process retrying after a crash.
+   */
   idempotencyKey?: string
 }
 
@@ -263,9 +270,10 @@ export class Emails {
     requestOptions?: SendEmailRequestOptions,
   ): Promise<EusendResponse<SendEmailResponse>> {
     const extraHeaders: Record<string, string> = {}
-    if (requestOptions?.idempotencyKey) {
-      extraHeaders['Idempotency-Key'] = requestOptions.idempotencyKey
-    }
+    const idempotencyKey =
+      requestOptions?.idempotencyKey ??
+      (this.client.maxRetries > 0 ? generateIdempotencyKey() : undefined)
+    if (idempotencyKey) extraHeaders['Idempotency-Key'] = idempotencyKey
     const payload = await toApiPayload(options)
     return this.client.post<SendEmailResponse>('/emails', payload, extraHeaders)
   }
