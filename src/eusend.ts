@@ -14,7 +14,7 @@ import { ReputationResource } from './reputation'
 import { Inbound } from './inbound'
 
 const DEFAULT_BASE_URL = 'https://api.eusend.dev'
-const SDK_VERSION = '0.26.0'
+const SDK_VERSION = '0.26.1'
 
 const DEFAULT_MAX_RETRIES = 2
 // A Retry-After past this is a quota, not a blip: return the 429 instead of hanging the caller.
