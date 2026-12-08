@@ -129,6 +129,7 @@ export interface BroadcastListItem {
 }
 
 export interface BroadcastDetail extends Broadcast {
+  /** Recipient counts keyed by email status. Frozen at their final values once the broadcast's emails reach the plan's log retention window. */
   stats: Record<string, number>
 }
 
