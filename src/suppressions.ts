@@ -46,7 +46,7 @@ export interface ImportSuppressionsResponse {
  *
  * Hard bounces and spam complaints are added automatically; these methods cover the
  * addresses you manage yourself. Suppression applies to live sending only — test-mode
- * keys can read the list but not modify it.
+ * keys can neither read nor modify the list.
  */
 export class Suppressions {
   constructor(private readonly client: Eusend) {}
