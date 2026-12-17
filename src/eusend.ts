@@ -105,6 +105,17 @@ export class Eusend {
     // perfectly good download as "Network request failed".
     parse: 'json' | 'text' | 'bytes' = 'json',
   ): Promise<EusendResponse<T>> {
+    if (
+      !path.startsWith('/') ||
+      path.startsWith('//') ||
+      /[\\#]|(?:^|\/)(?:\.|%2e){1,2}(?=\/|$)/i.test(path.split('?')[0])
+    ) {
+      return {
+        data: null,
+        error: { message: 'Invalid resource path', statusCode: null, name: 'application_error' },
+        headers: null,
+      }
+    }
     const headers: Record<string, string> = {
       Authorization: `Bearer ${this.apiKey}`,
       'Content-Type': 'application/json',
@@ -119,7 +130,7 @@ export class Eusend {
       const canRetry = attempt < this.maxRetries
       let res: Response
       try {
-        res = await fetch(`${this.baseUrl}${path}`, { ...init, headers })
+        res = await fetch(`${this.baseUrl}${path}`, { ...init, headers, redirect: 'error' })
       } catch {
         if (canRetry && repeatable) {
           await sleep(retryDelayMs(attempt, null))

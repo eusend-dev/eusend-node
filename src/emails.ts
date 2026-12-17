@@ -1,3 +1,4 @@
+import { resourcePath } from './resource-path'
 import type { Eusend } from './eusend'
 import { generateIdempotencyKey } from './idempotency'
 import type { EusendErrorCode, EusendResponse } from './interfaces'
@@ -303,7 +304,7 @@ export class Emails {
   }
 
   get(id: string): Promise<EusendResponse<Email>> {
-    return this.client.get<Email>(`/emails/${id}`)
+    return this.client.get<Email>(resourcePath`/emails/${id}`)
   }
 
   /**
@@ -315,7 +316,7 @@ export class Emails {
     options: UpdateEmailOptions,
   ): Promise<EusendResponse<UpdateEmailResponse>> {
     const res = await this.client.patch<{ id: string; status: 'scheduled'; scheduled_at: string }>(
-      `/emails/${id}`,
+      resourcePath`/emails/${id}`,
       { scheduled_at: toIsoString(options.scheduledAt) },
     )
     if (res.error) return res
@@ -328,6 +329,6 @@ export class Emails {
 
   /** Cancel a scheduled email. Fails once the email has started sending. */
   cancel(id: string): Promise<EusendResponse<CancelEmailResponse>> {
-    return this.client.post<CancelEmailResponse>(`/emails/${id}/cancel`, undefined)
+    return this.client.post<CancelEmailResponse>(resourcePath`/emails/${id}/cancel`, undefined)
   }
 }

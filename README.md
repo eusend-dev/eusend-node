@@ -621,7 +621,9 @@ Pass `'*'` in the events array to subscribe to all events.
 
 Available events: `email.sent` `email.delivered` `email.delivery_delayed` `email.bounced` `email.complained` `email.opened` `email.clicked` `email.failed` `email.suppressed` `email.received` `contact.unsubscribed` `account.reputation_changed`
 
-**Endpoint requirements:** the `url` must be a public `http(s)` endpoint — private, loopback, and internal addresses are rejected, both at creation and (after DNS resolution) before each delivery. Your endpoint must respond directly with a `2xx`; redirects (`3xx`) are not followed and are treated as a failed delivery.
+**Endpoint requirements:** the `url` must be a public HTTPS endpoint without embedded credentials — private, loopback, and internal addresses are rejected, both at creation and (after DNS resolution) before each delivery. Your endpoint must respond directly with a `2xx`; redirects (`3xx`) are not followed and are treated as a failed delivery.
+
+Test credentials see only the webhook origin and deliveries for test sends. Test sends ignore live suppressions.
 
 ### Verifying webhook signatures
 

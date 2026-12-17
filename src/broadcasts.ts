@@ -1,3 +1,4 @@
+import { resourcePath } from './resource-path'
 import type { Eusend } from './eusend'
 import type { EusendResponse } from './interfaces'
 import { renderReactEmail, type ReactEmailElement } from './react-render'
@@ -194,7 +195,7 @@ export class Broadcasts {
   }
 
   get(id: string): Promise<EusendResponse<BroadcastDetail>> {
-    return this.client.get<BroadcastDetail>(`/broadcasts/${id}`)
+    return this.client.get<BroadcastDetail>(resourcePath`/broadcasts/${id}`)
   }
 
   /**
@@ -204,7 +205,7 @@ export class Broadcasts {
    */
   async update(id: string, options: UpdateBroadcastOptions): Promise<EusendResponse<Broadcast>> {
     const html = await resolveBroadcastHtml(options)
-    return this.client.patch<Broadcast>(`/broadcasts/${id}`, {
+    return this.client.patch<Broadcast>(resourcePath`/broadcasts/${id}`, {
       name: options.name,
       audience_id: options.audienceId,
       topic_id: options.topicId,
@@ -230,7 +231,7 @@ export class Broadcasts {
       id: string
       status: 'sending' | 'scheduled'
       scheduled_at: string | null
-    }>(`/broadcasts/${id}/send`, {
+    }>(resourcePath`/broadcasts/${id}/send`, {
       scheduled_at: options.scheduledAt,
     })
     if (res.error) return res
@@ -261,7 +262,7 @@ export class Broadcasts {
       id: string
       sent_to: string[]
       email_ids: string[]
-    }>(`/broadcasts/${id}/test`, { to: options.to })
+    }>(resourcePath`/broadcasts/${id}/test`, { to: options.to })
     if (res.error) return res
     return {
       data: { id: res.data.id, sentTo: res.data.sent_to, emailIds: res.data.email_ids },
@@ -271,10 +272,10 @@ export class Broadcasts {
   }
 
   cancel(id: string): Promise<EusendResponse<Broadcast>> {
-    return this.client.post<Broadcast>(`/broadcasts/${id}/cancel`)
+    return this.client.post<Broadcast>(resourcePath`/broadcasts/${id}/cancel`)
   }
 
   delete(id: string): Promise<EusendResponse<Record<string, never>>> {
-    return this.client.delete<Record<string, never>>(`/broadcasts/${id}`)
+    return this.client.delete<Record<string, never>>(resourcePath`/broadcasts/${id}`)
   }
 }

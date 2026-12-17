@@ -1,3 +1,4 @@
+import { suppressionPath } from './resource-path'
 import type { Eusend } from './eusend'
 import type { EusendResponse } from './interfaces'
 
@@ -88,7 +89,7 @@ export class Suppressions {
    * complaint was a mistake, not to retry a failing list.
    */
   remove(idOrEmail: string): Promise<EusendResponse<{ deleted: number }>> {
-    return this.client.delete<{ deleted: number }>(`/suppressions/${encodeURIComponent(idOrEmail)}`)
+    return this.client.delete<{ deleted: number }>(suppressionPath(idOrEmail))
   }
 
   /** The whole list as CSV (`email,reason,created_at`), for backup or migration. */

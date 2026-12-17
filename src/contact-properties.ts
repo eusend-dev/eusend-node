@@ -1,3 +1,4 @@
+import { resourcePath } from './resource-path'
 import type { Eusend } from './eusend'
 import type { EusendResponse } from './interfaces'
 
@@ -69,14 +70,14 @@ export class ContactProperties {
   }
 
   get(id: string): Promise<EusendResponse<ContactProperty>> {
-    return this.client.get<ContactProperty>(`/contact-properties/${id}`)
+    return this.client.get<ContactProperty>(resourcePath`/contact-properties/${id}`)
   }
 
   update(
     id: string,
     options: UpdateContactPropertyOptions,
   ): Promise<EusendResponse<ContactProperty>> {
-    return this.client.patch<ContactProperty>(`/contact-properties/${id}`, {
+    return this.client.patch<ContactProperty>(resourcePath`/contact-properties/${id}`, {
       fallback_value: options.fallbackValue,
     })
   }
@@ -89,6 +90,8 @@ export class ContactProperties {
    * carrying that key would register it again.
    */
   delete(id: string): Promise<EusendResponse<DeleteContactPropertyResponse>> {
-    return this.client.delete<DeleteContactPropertyResponse>(`/contact-properties/${id}`)
+    return this.client.delete<DeleteContactPropertyResponse>(
+      resourcePath`/contact-properties/${id}`,
+    )
   }
 }

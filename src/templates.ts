@@ -1,3 +1,4 @@
+import { resourcePath } from './resource-path'
 import type { Eusend } from './eusend'
 import type { EusendResponse } from './interfaces'
 import { renderReactEmail, type ReactEmailElement } from './react-render'
@@ -79,12 +80,12 @@ export class Templates {
   }
 
   get(id: string): Promise<EusendResponse<Template>> {
-    return this.client.get<Template>(`/templates/${id}`)
+    return this.client.get<Template>(resourcePath`/templates/${id}`)
   }
 
   async update(id: string, options: UpdateTemplateOptions): Promise<EusendResponse<Template>> {
     const html = await resolveTemplateHtml(options)
-    return this.client.patch<Template>(`/templates/${id}`, {
+    return this.client.patch<Template>(resourcePath`/templates/${id}`, {
       name: options.name,
       subject: options.subject,
       html,
@@ -95,7 +96,7 @@ export class Templates {
   preview(id: string, variables?: Record<string, unknown>): Promise<EusendResponse<string>> {
     const query = variables ? `?variables=${encodeURIComponent(JSON.stringify(variables))}` : ''
     return this.client.fetchRequest<string>(
-      `/templates/${id}/preview${query}`,
+      resourcePath`/templates/${id}/preview` + query,
       { method: 'GET' },
       {},
       'text',
@@ -103,6 +104,6 @@ export class Templates {
   }
 
   delete(id: string): Promise<EusendResponse<Record<string, never>>> {
-    return this.client.delete<Record<string, never>>(`/templates/${id}`)
+    return this.client.delete<Record<string, never>>(resourcePath`/templates/${id}`)
   }
 }

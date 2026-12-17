@@ -1,3 +1,4 @@
+import { resourcePath } from './resource-path'
 import type { Eusend } from './eusend'
 import type { EusendResponse } from './interfaces'
 
@@ -121,15 +122,15 @@ export class Domains {
   }
 
   get(id: string): Promise<EusendResponse<Domain>> {
-    return this.client.get<Domain>(`/domains/${id}`)
+    return this.client.get<Domain>(resourcePath`/domains/${id}`)
   }
 
   delete(id: string): Promise<EusendResponse<DeleteDomainResponse>> {
-    return this.client.delete<DeleteDomainResponse>(`/domains/${id}`)
+    return this.client.delete<DeleteDomainResponse>(resourcePath`/domains/${id}`)
   }
 
   verify(id: string): Promise<EusendResponse<{ message: string }>> {
-    return this.client.post<{ message: string }>(`/domains/${id}/verify`)
+    return this.client.post<{ message: string }>(resourcePath`/domains/${id}/verify`)
   }
 
   /**
@@ -143,11 +144,11 @@ export class Domains {
     id: string,
     options: EnableInboundOptions = {},
   ): Promise<EusendResponse<DomainInbound>> {
-    return this.client.put<DomainInbound>(`/domains/${id}/inbound`, options)
+    return this.client.put<DomainInbound>(resourcePath`/domains/${id}/inbound`, options)
   }
 
   /** Stop receiving mail on the domain. Mail already received is kept. */
   disableInbound(id: string): Promise<EusendResponse<{ message: string }>> {
-    return this.client.delete<{ message: string }>(`/domains/${id}/inbound`)
+    return this.client.delete<{ message: string }>(resourcePath`/domains/${id}/inbound`)
   }
 }

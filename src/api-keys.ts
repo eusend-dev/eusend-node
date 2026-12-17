@@ -1,3 +1,4 @@
+import { resourcePath } from './resource-path'
 import type { Eusend } from './eusend'
 import type { EusendResponse } from './interfaces'
 
@@ -88,6 +89,6 @@ export class ApiKeys {
   }
 
   delete(id: string): Promise<EusendResponse<{ message: string }>> {
-    return this.client.delete<{ message: string }>(`/api-keys/${id}`)
+    return this.client.delete<{ message: string }>(resourcePath`/api-keys/${id}`)
   }
 }

@@ -1,3 +1,4 @@
+import { resourcePath } from './resource-path'
 import type { Eusend } from './eusend'
 import type { EusendResponse } from './interfaces'
 
@@ -74,11 +75,11 @@ export class Topics {
   }
 
   get(id: string): Promise<EusendResponse<Topic>> {
-    return this.client.get<Topic>(`/topics/${id}`)
+    return this.client.get<Topic>(resourcePath`/topics/${id}`)
   }
 
   update(id: string, options: UpdateTopicOptions): Promise<EusendResponse<Topic>> {
-    return this.client.patch<Topic>(`/topics/${id}`, {
+    return this.client.patch<Topic>(resourcePath`/topics/${id}`, {
       name: options.name,
       description: options.description,
       visibility: options.visibility,
@@ -89,7 +90,7 @@ export class Topics {
    *  widens back to its whole audience; returns 409 while a broadcast that is scheduled or
    *  has not finished sending still uses the topic. */
   delete(id: string): Promise<EusendResponse<DeleteTopicResponse>> {
-    return this.client.delete<DeleteTopicResponse>(`/topics/${id}`)
+    return this.client.delete<DeleteTopicResponse>(resourcePath`/topics/${id}`)
   }
 
   /** Record an explicit preference for one contact. */
@@ -99,7 +100,7 @@ export class Topics {
     subscribed = true,
   ): Promise<EusendResponse<TopicSubscriptionResponse>> {
     return this.client.put<TopicSubscriptionResponse>(
-      `/topics/${topicId}/contacts/${contactId}`,
+      resourcePath`/topics/${topicId}/contacts/${contactId}`,
       { subscribed },
     )
   }
@@ -115,7 +116,7 @@ export class Topics {
     contactId: string,
   ): Promise<EusendResponse<ClearTopicSubscriptionResponse>> {
     return this.client.delete<ClearTopicSubscriptionResponse>(
-      `/topics/${topicId}/contacts/${contactId}`,
+      resourcePath`/topics/${topicId}/contacts/${contactId}`,
     )
   }
 }

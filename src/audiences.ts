@@ -1,3 +1,4 @@
+import { resourcePath } from './resource-path'
 import type { Eusend } from './eusend'
 import type { EusendResponse } from './interfaces'
 
@@ -120,23 +121,23 @@ export class Audiences {
   }
 
   get(id: string): Promise<EusendResponse<AudienceDetail>> {
-    return this.client.get<AudienceDetail>(`/audiences/${id}`)
+    return this.client.get<AudienceDetail>(resourcePath`/audiences/${id}`)
   }
 
   /** Rename an audience. */
   update(id: string, options: UpdateAudienceOptions): Promise<EusendResponse<Audience>> {
-    return this.client.patch<Audience>(`/audiences/${id}`, { name: options.name })
+    return this.client.patch<Audience>(resourcePath`/audiences/${id}`, { name: options.name })
   }
 
   delete(id: string): Promise<EusendResponse<Record<string, never>>> {
-    return this.client.delete<Record<string, never>>(`/audiences/${id}`)
+    return this.client.delete<Record<string, never>>(resourcePath`/audiences/${id}`)
   }
 
   createContact(
     audienceId: string,
     options: CreateContactOptions,
   ): Promise<EusendResponse<Contact>> {
-    return this.client.post<Contact>(`/audiences/${audienceId}/contacts`, {
+    return this.client.post<Contact>(resourcePath`/audiences/${audienceId}/contacts`, {
       email: options.email,
       first_name: options.firstName,
       last_name: options.lastName,
@@ -155,12 +156,12 @@ export class Audiences {
     if (options.subscribed != null) params.set('subscribed', String(options.subscribed))
     const qs = params.toString()
     return this.client.get<ListContactsResponse>(
-      qs ? `/audiences/${audienceId}/contacts?${qs}` : `/audiences/${audienceId}/contacts`,
+      resourcePath`/audiences/${audienceId}/contacts` + (qs ? `?${qs}` : ''),
     )
   }
 
   getContact(audienceId: string, contactId: string): Promise<EusendResponse<Contact>> {
-    return this.client.get<Contact>(`/audiences/${audienceId}/contacts/${contactId}`)
+    return this.client.get<Contact>(resourcePath`/audiences/${audienceId}/contacts/${contactId}`)
   }
 
   updateContact(
@@ -168,12 +169,15 @@ export class Audiences {
     contactId: string,
     options: UpdateContactOptions,
   ): Promise<EusendResponse<Contact>> {
-    return this.client.patch<Contact>(`/audiences/${audienceId}/contacts/${contactId}`, {
-      first_name: options.firstName,
-      last_name: options.lastName,
-      unsubscribed: options.unsubscribed,
-      properties: options.properties,
-    })
+    return this.client.patch<Contact>(
+      resourcePath`/audiences/${audienceId}/contacts/${contactId}`,
+      {
+        first_name: options.firstName,
+        last_name: options.lastName,
+        unsubscribed: options.unsubscribed,
+        properties: options.properties,
+      },
+    )
   }
 
   deleteContact(
@@ -181,7 +185,7 @@ export class Audiences {
     contactId: string,
   ): Promise<EusendResponse<Record<string, never>>> {
     return this.client.delete<Record<string, never>>(
-      `/audiences/${audienceId}/contacts/${contactId}`,
+      resourcePath`/audiences/${audienceId}/contacts/${contactId}`,
     )
   }
 
@@ -206,7 +210,7 @@ export class Audiences {
     contactIds: string[],
   ): Promise<EusendResponse<{ deleted: number }>> {
     return this.client.post<{ deleted: number }>(
-      `/audiences/${audienceId}/contacts/batch-delete`,
+      resourcePath`/audiences/${audienceId}/contacts/batch-delete`,
       { contact_ids: contactIds },
     )
   }
@@ -216,7 +220,7 @@ export class Audiences {
     options: BatchCreateContactsOptions,
   ): Promise<EusendResponse<{ count: number; duplicates: number }>> {
     return this.client.post<{ count: number; duplicates: number }>(
-      `/audiences/${audienceId}/contacts/batch`,
+      resourcePath`/audiences/${audienceId}/contacts/batch`,
       {
         contacts: options.contacts.map((c) => ({
           email: c.email,

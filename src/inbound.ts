@@ -1,3 +1,4 @@
+import { resourcePath, isResourceId } from './resource-path'
 import type { Eusend } from './eusend'
 import type { EusendResponse } from './interfaces'
 
@@ -152,13 +153,13 @@ export class Inbound {
 
   /** The message with its text, HTML, headers, attachment metadata and verdicts. */
   get(id: string): Promise<EusendResponse<InboundEmail>> {
-    return this.client.get<InboundEmail>(`/inbound/${id}`)
+    return this.client.get<InboundEmail>(resourcePath`/inbound/${id}`)
   }
 
   /** The original message as received (`message/rfc822`). */
   raw(id: string): Promise<EusendResponse<Uint8Array>> {
     return this.client.fetchRequest<Uint8Array>(
-      `/inbound/${id}/raw`,
+      resourcePath`/inbound/${id}/raw`,
       { method: 'GET' },
       {},
       'bytes',
@@ -168,7 +169,9 @@ export class Inbound {
   /** One attachment's bytes, by its `index`. */
   attachment(id: string, index: number): Promise<EusendResponse<Uint8Array>> {
     return this.client.fetchRequest<Uint8Array>(
-      `/inbound/${id}/attachments/${index}`,
+      isResourceId(id) && Number.isSafeInteger(index) && index >= 0
+        ? `/inbound/${id}/attachments/${index}`
+        : '',
       { method: 'GET' },
       {},
       'bytes',
