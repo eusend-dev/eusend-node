@@ -15,14 +15,12 @@ import {
  * per request. As with Resend, attachments and `scheduledAt` are not supported on the
  * batch endpoint — send those individually via `emails.send`.
  *
- * The response maps positionally to the input: `data[i]` is `{ id }` when
- * `emails[i]` was queued, or `{ error, code }` when it was not (unverified
- * domain, suppressed recipients, exhausted quota, …) — failed items never fail
- * the whole batch, so branch on the presence of `id` per item.
+ * Validation and quota checks can reject the entire request. On success, check each
+ * item for an id or an error code.
  *
- * Pass `{ idempotencyKey }` to retry safely: the key is applied per item by position, so
- * a retry must keep the items in the same order or it will match the wrong emails. The SDK
- * generates a key per call when you pass none, which covers its own retries.
+ * Retry the full unchanged array with the same idempotencyKey while the original email
+ * records exist. A subset of confirmed failures needs a new key because items are keyed
+ * by position. The SDK supplies a key per call by default when retries are enabled.
  */
 export class Batch {
   constructor(private readonly client: Eusend) {}

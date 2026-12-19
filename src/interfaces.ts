@@ -22,7 +22,7 @@ export type EusendErrorCode =
   | 'PLAN_LIMIT_EXCEEDED'
   | 'BAD_REQUEST'
   | 'PAYLOAD_TOO_LARGE'
-  // SDK-only: the request never reached the server (network failure, DNS, timeout).
+  // SDK-only client, network or response parsing failure. A send may have succeeded.
   | 'application_error'
 
 export interface EusendError {

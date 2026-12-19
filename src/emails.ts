@@ -115,10 +115,9 @@ export interface SendEmailOptions {
 
 export interface SendEmailRequestOptions {
   /**
-   * Makes the send safe to repeat: a second request with the same key returns the first
-   * email's id instead of sending again. The SDK generates one per call when you pass none
-   * (and retries are on), which covers its own retries. Pass your own, such as an order id,
-   * to also cover your process retrying after a crash.
+   * Reuse the same key and payload to get the original ID while the email log exists.
+   * After cleanup the key can send again. With retries enabled the SDK supplies a key
+   * per call by default. Pass your own stable key for retries across calls.
    */
   idempotencyKey?: string
 }

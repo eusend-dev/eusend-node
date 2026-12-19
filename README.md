@@ -12,10 +12,14 @@ bun add @eusend_dev/sdk
 
 ## Getting started
 
+Use a test key to simulate the examples with `example.com` recipients. For real
+delivery, use a live key, a verified sender and an inbox you control. Managing
+contacts and sending broadcasts require a full-access live key.
+
 ```ts
 import { Eusend } from '@eusend_dev/sdk'
 
-const client = new Eusend('eu_live_...')
+const client = new Eusend('eu_test_...')
 ```
 
 Your API key can also be set via the `EUSEND_API_KEY` environment variable, in which case the constructor argument can be omitted:
@@ -47,7 +51,7 @@ console.log(data?.id) // 9a8b7c6d-5e4f-4a3b-8c1d-0e9f8a7b6c5d (UUID)
 
 | Field         | Type                      | Description                                                                                                       |
 | ------------- | ------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `from`        | `string`                  | Sender address — a bare email or display-name form (`Acme <you@yourdomain.com>`). Must be from a verified domain. |
+| `from`        | `string`                  | Sender address — a bare email or display-name form (`Acme <you@yourdomain.com>`). Verify your domain for live delivery. |
 | `to`          | `string \| string[]`      | Recipient(s). Maximum 50.                                                                                         |
 | `cc`          | `string \| string[]`      | CC recipient(s). Maximum 50.                                                                                      |
 | `bcc`         | `string \| string[]`      | BCC recipient(s). Maximum 50.                                                                                     |
@@ -91,7 +95,11 @@ If you prefer to render yourself, pass the resulting HTML via `html` instead —
 
 ### Idempotent sends
 
-Pass an `idempotencyKey` to safely retry without sending duplicates. If a request with the same key was already accepted, the original email ID is returned. Without one, the SDK generates a key per call, which keeps its own automatic retries safe; pass yours when your code may retry too.
+Pass your own stable idempotency key when your code might repeat a send.
+When retries are enabled and no key is supplied, the SDK generates one per
+call for its automatic retries. The original ID is returned only while the
+[email record exists](https://eusend.dev/docs/reference/plans#retention).
+After cleanup the same key can send again.
 
 ```ts
 const { data } = await client.emails.send(
@@ -110,7 +118,7 @@ const { data } = await client.emails.send(
 Up to 100 emails in a single request.
 
 ```ts
-const { data } = await client.batch.send([
+const { data, error } = await client.batch.send([
   {
     from: 'you@yourdomain.com',
     to: 'alice@example.com',
@@ -125,10 +133,17 @@ const { data } = await client.batch.send([
   },
 ])
 
-console.log(data?.data) // [{ id: '...' }, { id: '...' }]
+if (error) throw new Error(error.message)
+for (const item of data.data) {
+  if ('id' in item) console.log('queued', item.id)
+  else console.error(item.code, item.error)
+}
 ```
 
-Pass an `idempotencyKey` as the second argument to retry a batch safely. The key is applied per item by position, so a retry must send the items in the same order.
+Validation or quota checks can reject the entire batch. On success, inspect
+each item. Retry the full, unchanged array in the same order with the original
+key. Each item is keyed by position, so use a new key if submitting only
+confirmed failures. See [batch retries](https://eusend.dev/docs/emails/batch#idempotency).
 
 ```ts
 await client.batch.send(emails, { idempotencyKey: `digest-${runId}` })
@@ -708,9 +723,12 @@ Calling `send` on a **paused** broadcast resumes it — sending continues from w
 
 ### Schedule a broadcast
 
+Choose this call **instead of** the immediate send above. Use a future UTC
+time within 30 days. A past time can start delivery immediately.
+
 ```ts
 await client.broadcasts.send(broadcastId, {
-  scheduledAt: '2026-06-01T09:00:00.000Z',
+  scheduledAt: new Date(Date.now() + 3_600_000).toISOString(),
 })
 ```
 
@@ -772,14 +790,14 @@ if (error) {
 | `MONTHLY_LIMIT_EXCEEDED` | 429    | Monthly send quota reached                                                                             |
 | `DAILY_LIMIT_EXCEEDED`   | 429    | Daily recipient ceiling reached — to, cc and bcc all count (resets midnight UTC)                       |
 | `PLAN_LIMIT_EXCEEDED`    | 403    | Feature not available on your plan                                                                     |
-| `DOMAIN_NOT_VERIFIED`    | 403    | The sender domain is not verified for your organisation                                                |
+| `DOMAIN_NOT_VERIFIED`    | 403/409 | Sender or recipient restriction (403), or unverified inbound domain (409)                              |
 | `SENDING_SUSPENDED`      | 403    | Sending is suspended for this account — contact support                                                |
-| `LIST_SEND_HELD`         | 403    | Past the unreviewed account's list-send allowance — the rest waits for review                          |
+| `LIST_SEND_HELD`         | 403    | The API refused the send or batch item. Resubmit after approval.                                       |
 | `BROADCAST_HELD`         | 403    | Broadcast used its unreviewed allowance; the remainder waits for review                                |
 | `ALL_SUPPRESSED`         | 422    | All recipients are on the suppression list                                                             |
 | `SERVICE_PAUSED`         | 503    | Sending is temporarily paused platform-wide                                                            |
 | `INTERNAL_ERROR`         | 500    | Server error                                                                                           |
-| `application_error`      | `null` | Network failure — request never reached the server                                                     |
+| `application_error`      | `null` | Client, network or response parsing failure. The send may have succeeded. Retry with the original key. |
 
 ---
 
