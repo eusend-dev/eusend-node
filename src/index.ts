@@ -85,10 +85,13 @@ export type {
 export type {
   CreateWebhookOptions,
   CreateWebhookResponse,
+  RedeliverFailedWebhookDeliveriesOptions,
+  RedeliverFailedWebhookDeliveriesResponse,
   UpdateWebhookOptions,
   Webhook,
   WebhookDelivery,
   WebhookEvent,
+  WebhookRedeliveryResponse,
   WebhookTestResponse,
   WebhookSecretResponse,
   WebhookWithDeliveries,

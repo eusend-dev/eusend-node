@@ -37,7 +37,8 @@ export interface WebhookDelivery {
   emailId: string | null
   eventType: string
   payload: Record<string, unknown>
-  status: 'pending' | 'success' | 'failed'
+  /** `failed` and `delivered` deliveries can be redelivered. */
+  status: 'pending' | 'attempting' | 'delivered' | 'failed'
   responseStatus: number | null
   attempts: number
   createdAt: string
@@ -59,6 +60,23 @@ export interface Webhook {
 export interface WebhookTestResponse {
   /** The id of the test delivery, as it appears in the webhook's deliveries. */
   id: string
+}
+
+export interface WebhookRedeliveryResponse {
+  /** The delivery id, unchanged: the redelivery repeats the original `webhook-id` header. */
+  id: string
+}
+
+export interface RedeliverFailedWebhookDeliveriesOptions {
+  /** Redeliver failed deliveries created at or after this time. */
+  since: Date | string
+}
+
+export interface RedeliverFailedWebhookDeliveriesResponse {
+  /** Deliveries queued by this call, at most 1,000, oldest first. */
+  queued: number
+  /** Failed deliveries in the range still waiting. Call again to queue the next batch. */
+  remaining: number
 }
 
 export interface WebhookWithDeliveries extends Webhook {
@@ -114,6 +132,33 @@ export class Webhooks {
   /** Send one signed `webhook.test` event to the endpoint. Works on a disabled endpoint. */
   test(id: string): Promise<EusendResponse<WebhookTestResponse>> {
     return this.client.post<WebhookTestResponse>(resourcePath`/webhooks/${id}/test`)
+  }
+
+  /**
+   * Send a failed or delivered delivery to the endpoint again, attempted once. It keeps its
+   * `webhook-id`, so a handler that deduplicates on it processes the event once. Needs a live
+   * full-access key; refused with `CONFLICT` while the endpoint is disabled.
+   */
+  redeliver(id: string, deliveryId: string): Promise<EusendResponse<WebhookRedeliveryResponse>> {
+    return this.client.post<WebhookRedeliveryResponse>(
+      resourcePath`/webhooks/${id}/deliveries/${deliveryId}/redeliver`,
+    )
+  }
+
+  /**
+   * Queue every failed delivery since `since` again, oldest first, up to 1,000 per call.
+   * Repeat while `remaining` is above zero. Skips test events and event types the endpoint
+   * no longer subscribes to.
+   */
+  redeliverFailed(
+    id: string,
+    options: RedeliverFailedWebhookDeliveriesOptions,
+  ): Promise<EusendResponse<RedeliverFailedWebhookDeliveriesResponse>> {
+    const since = options.since instanceof Date ? options.since.toISOString() : options.since
+    return this.client.post<RedeliverFailedWebhookDeliveriesResponse>(
+      resourcePath`/webhooks/${id}/deliveries/redeliver`,
+      { since },
+    )
   }
 
   delete(id: string): Promise<EusendResponse<Record<string, never>>> {

@@ -674,6 +674,28 @@ await client.webhooks.rotateSecret(webhookId) // new secret, effective immediate
 await client.webhooks.delete(webhookId)
 ```
 
+### Redeliver events
+
+After your endpoint was down, send the events it missed again. A redelivery keeps its
+`webhook-id`, so a handler that deduplicates on it processes each event once. Needs a live
+full-access key, and the endpoint must be enabled.
+
+```ts
+await client.webhooks.redeliver(webhookId, deliveryId) // one failed or delivered delivery
+
+// every failed delivery since a time, 1,000 per call
+let remaining = 0
+do {
+  const { data } = await client.webhooks.redeliverFailed(webhookId, {
+    since: new Date(Date.now() - 24 * 60 * 60 * 1000),
+  })
+  remaining = data?.remaining ?? 0
+} while (remaining > 0)
+```
+
+Each redelivery is attempted once. One that fails again is marked `failed` and is picked up by
+the next call, so stop looping once your endpoint stops accepting them.
+
 ---
 
 ## Broadcasts
