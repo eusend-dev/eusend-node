@@ -4,7 +4,7 @@ import type { EusendResponse } from './interfaces'
 import { renderReactEmail, type ReactEmailElement } from './react-render'
 
 /**
- * `held` is a list send stopped part-way pending review. Unlike `paused` it cannot be
+ * `held` is a broadcast stopped for review. Unlike `paused` it cannot be
  * resumed by sending again — `send()` returns BROADCAST_HELD until the review clears.
  */
 export type BroadcastStatus =

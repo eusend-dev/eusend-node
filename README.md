@@ -814,8 +814,7 @@ if (error) {
 | `PLAN_LIMIT_EXCEEDED`    | 403    | Feature not available on your plan                                                                     |
 | `DOMAIN_NOT_VERIFIED`    | 403/409 | Sender or recipient restriction (403), or unverified inbound domain (409)                              |
 | `SENDING_SUSPENDED`      | 403    | Sending is suspended for this account — contact support                                                |
-| `LIST_SEND_HELD`         | 403    | The API refused the send or batch item. Resubmit after approval.                                       |
-| `BROADCAST_HELD`         | 403    | Broadcast used its unreviewed allowance; the remainder waits for review                                |
+| `BROADCAST_HELD`         | 403    | The broadcast is waiting for a review, or the account is under review                                  |
 | `ALL_SUPPRESSED`         | 422    | All recipients are on the suppression list                                                             |
 | `SERVICE_PAUSED`         | 503    | Sending is temporarily paused platform-wide                                                            |
 | `INTERNAL_ERROR`         | 500    | Server error                                                                                           |
