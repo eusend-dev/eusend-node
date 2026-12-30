@@ -51,7 +51,8 @@ export interface CreateContactOptions {
    *
    * Values are strings; keys are lowercase letters, digits and underscores, starting with
    * a letter (at most 40 characters, 20 properties per contact). `email`, `name`,
-   * `first_name`, `last_name` and `full_name` are built in and cannot be used.
+   * `first_name`, `last_name`, `full_name` and `unsubscribe_url` are built in and cannot
+   * be used.
    *
    * Sending this REPLACES the contact's properties. Omitting it on `createContact` clears
    * them; omitting it on `updateContact` leaves them untouched.

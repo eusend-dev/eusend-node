@@ -21,8 +21,8 @@ export interface ContactProperty {
 
 export interface CreateContactPropertyOptions {
   /** Lowercase letters, digits and underscores, starting with a letter; at most 40
-   *  characters. `email`, `name`, `first_name`, `last_name` and `full_name` are built in
-   *  and cannot be declared. */
+   *  characters. `email`, `name`, `first_name`, `last_name`, `full_name` and
+   *  `unsubscribe_url` are built in and cannot be declared. */
   key: string
   /** Defaults to `string`. */
   type?: ContactPropertyType

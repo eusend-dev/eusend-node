@@ -24,6 +24,7 @@ export interface CreateBroadcastOptions {
   /** Where replies go. Same formats as `from`; omit to have replies go to the sender. */
   replyTo?: string
   subject: string
+  /** A link to `{{unsubscribe_url}}` replaces the unsubscribe footer that is otherwise added. */
   html?: string
   /**
    * A React Email component. The SDK renders it to HTML locally before sending —
@@ -55,6 +56,7 @@ export interface UpdateBroadcastOptions {
   /** Pass null to clear it, so replies go back to the sender. */
   replyTo?: string | null
   subject?: string
+  /** A link to `{{unsubscribe_url}}` replaces the unsubscribe footer that is otherwise added. */
   html?: string
   /**
    * See `react` on CreateBroadcastOptions. Rendered to HTML locally before sending.

@@ -373,8 +373,8 @@ const { data } = await client.audiences.createContact(audienceId, {
 If a contact with that email already exists in the audience, it will be updated instead.
 
 Property names are lowercase letters, digits and underscores starting with a letter (20
-per contact, values up to 500 characters). `email`, `name`, `first_name`, `last_name` and
-`full_name` are built in and are rejected as property names. `createContact` and
+per contact, values up to 500 characters). `email`, `name`, `first_name`, `last_name`,
+`full_name` and `unsubscribe_url` are built in and are rejected as property names. `createContact` and
 `updateContact` replace the whole `properties` object; `batchCreateContacts` merges.
 
 ### Bulk import contacts
@@ -733,7 +733,7 @@ await client.broadcasts.create({
 
 #### Unsubscribe handling
 
-Broadcasts — and any single-recipient send whose recipient is a known audience contact — automatically include RFC 8058 one-click unsubscribe headers (`List-Unsubscribe` + `List-Unsubscribe-Post: List-Unsubscribe=One-Click`), so you satisfy Gmail/Yahoo bulk-sender requirements without any extra work. (Sends to multiple recipients at once omit the header, since a single unsubscribe link can't be attributed to one recipient.) Broadcasts additionally render a visible unsubscribe footer in the email body. An unsubscribe is recorded against the contact (`unsubscribedAt`) and excludes them from future broadcasts; transactional sends to that address still go through. You don't need to set these headers yourself.
+Broadcasts — and any single-recipient send whose recipient is a known audience contact — automatically include RFC 8058 one-click unsubscribe headers (`List-Unsubscribe` + `List-Unsubscribe-Post: List-Unsubscribe=One-Click`), so you satisfy Gmail/Yahoo bulk-sender requirements without any extra work. (Sends to multiple recipients at once omit the header, since a single unsubscribe link can't be attributed to one recipient.) Broadcasts additionally render a visible unsubscribe footer, in English, in the email body. To word it yourself or write it in another language, include a visible link such as `<a href="{{unsubscribe_url}}">Se désabonner</a>` in the HTML, and it replaces the footer. An unsubscribe is recorded against the contact (`unsubscribedAt`) and excludes them from future broadcasts; transactional sends to that address still go through. You don't need to set these headers yourself.
 
 ### Send a broadcast
 
